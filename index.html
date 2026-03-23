@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grocery App Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 32px 0 48px;
+  }
+
+  .phone {
+    width: 390px;
+    background: #000;
+    border-radius: 44px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+    overflow: hidden;
+  }
+
+  /* Each screen is a scrollable container with the image inside */
+  .screen {
+    display: none;
+    flex-direction: column;
+    max-height: 844px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    position: relative;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: flex; }
+
+  /* The image wrapper — relative so hotspots can be absolutely placed */
+  .img-wrap {
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .img-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Hotspots — transparent, absolutely positioned over the image */
+  .hotspot {
+    position: absolute;
+    cursor: pointer;
+    /* Uncomment the line below to debug hotspot positions: */
+    /* background: rgba(255,0,0,0.25); border: 1px solid red; */
+  }
+
+  .hotspot:hover {
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ======================== SCREEN 1: SEARCH RESULTS ========================
+       Image: 518 × 1027px, displayed at 390px → scale = 0.7529
+       Hotspots (native px → display px):
+         NuTrail + btn:  native ~(215,248) size ~38×38  → display ~(162,187) size ~29×29
+         MadeGood + btn: native ~(468,248) size ~38×38  → display ~(352,187) size ~29×29
+  -->
+  <div class="screen active" id="screen-1">
+    <div class="img-wrap">
+      <img src="prototype-assets/screen1.png" alt="Search Results">
+
+      <!-- NuTrail card — click anywhere on the card to go to product detail -->
+      <!-- Card area: native x=8 to 254, y=208 to 530 → display x=6 to 191, y=157 to 399 -->
+      <div class="hotspot"
+           style="left:6px; top:157px; width:185px; height:242px;"
+           onclick="showScreen(2)"
+           title="NuTrail 17G Protein Granola">
+      </div>
+
+      <!-- MadeGood card (goes to same product detail for prototype purposes) -->
+      <!-- Card area: native x=264 to 510, y=208 to 530 → display x=199 to 384, y=157 to 399 -->
+      <div class="hotspot"
+           style="left:199px; top:157px; width:185px; height:242px;"
+           onclick="showScreen(2)"
+           title="MadeGood Cocoa Crunch">
+      </div>
+
+      <!-- Seven Sundays card -->
+      <div class="hotspot"
+           style="left:6px; top:405px; width:185px; height:242px;"
+           onclick="showScreen(2)">
+      </div>
+
+      <!-- Magic Spoon card -->
+      <div class="hotspot"
+           style="left:199px; top:405px; width:185px; height:242px;"
+           onclick="showScreen(2)">
+      </div>
+
+      <!-- View cart bar at bottom: native y≈930–990 → display y≈700–745 -->
+      <div class="hotspot"
+           style="left:60px; top:700px; width:270px; height:55px;"
+           onclick="alert('Cart is empty')">
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== SCREEN 2: PRODUCT DETAIL ========================
+       Image: 518 × 1041px, displayed at 390px → scale = 0.7529
+       Hotspots:
+         Back arrow:      native ~(28,88)   size ~44×44  → display ~(21,66)  size ~33×33
+         "View more >":   native ~(390,622) size ~90×32  → display ~(294,468) size ~68×24
+         Add to cart btn: native ~(250,990) size ~300×50 → display ~(188,745) size ~226×38
+  -->
+  <div class="screen" id="screen-2">
+    <div class="img-wrap">
+      <img src="prototype-assets/screen2.png" alt="Product Detail">
+
+      <!-- Back arrow -->
+      <div class="hotspot"
+           style="left:8px; top:54px; width:44px; height:44px;"
+           onclick="showScreen(1)">
+      </div>
+
+      <!-- Allergen card "View more >" — goes to nutrition screen -->
+      <!-- Native allergen card header right side: x≈385–475, y≈610–645 → display x≈290–358, y≈459–486 -->
+      <div class="hotspot"
+           style="left:280px; top:455px; width:95px; height:38px;"
+           onclick="showScreen(3)"
+           title="View more">
+      </div>
+
+      <!-- "See eligible items >" promo link -->
+      <div class="hotspot"
+           style="left:200px; top:415px; width:165px; height:34px;"
+           onclick="alert('Eligible items: Spend $50 or more to save $5')">
+      </div>
+
+      <!-- Add to cart button: native y≈975–1020 → display y≈734–768 -->
+      <div class="hotspot"
+           style="left:140px; top:740px; width:235px; height:46px;"
+           onclick="alert('Added to cart!')">
+      </div>
+
+      <!-- Quantity − button -->
+      <div class="hotspot"
+           style="left:18px; top:740px; width:44px; height:46px;"
+           onclick="changeQty(-1)">
+      </div>
+
+      <!-- Quantity + button -->
+      <div class="hotspot"
+           style="left:95px; top:740px; width:44px; height:46px;"
+           onclick="changeQty(1)">
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== SCREEN 3: NUTRITION DETAIL ========================
+       Image: 488 × 1029px, displayed at 390px → scale = 0.7992
+       Hotspots:
+         Back arrow: native ~(28,88) size ~44×44 → display ~(22,70) size ~35×35
+  -->
+  <div class="screen" id="screen-3">
+    <div class="img-wrap">
+      <img src="prototype-assets/screen3.png" alt="Nutrition Detail">
+
+      <!-- Back arrow -->
+      <div class="hotspot"
+           style="left:8px; top:54px; width:44px; height:44px;"
+           onclick="showScreen(2)">
+      </div>
+
+      <!-- "Show score breakdown" accordion -->
+      <!-- Native: x≈18–470, y≈518–550 → display: x≈14–376, y≈414–440 -->
+      <div class="hotspot"
+           style="left:14px; top:414px; width:362px; height:34px;"
+           onclick="alert('Score breakdown: Saturated fat (high), Added sugar (low), Sodium (moderate), Additives (present)')">
+      </div>
+
+      <!-- "View more" in ingredients -->
+      <!-- Native: x≈350–430, y≈590–615 → display: x≈280–344, y≈471–491 -->
+      <div class="hotspot"
+           style="left:272px; top:468px; width:80px; height:28px;"
+           onclick="alert('Full ingredients: Whole grain oats, almonds, pecans, honey, vanilla extract, sunflower oil, pea protein, natural flavors.')">
+      </div>
+
+      <!-- Add to cart button: native y≈975–1020 → display y≈779–815 -->
+      <div class="hotspot"
+           style="left:140px; top:784px; width:235px; height:46px;"
+           onclick="alert('Added to cart!')">
+      </div>
+
+      <!-- Quantity − button -->
+      <div class="hotspot"
+           style="left:18px; top:784px; width:44px; height:46px;"
+           onclick="changeQty(-1)">
+      </div>
+
+      <!-- Quantity + button -->
+      <div class="hotspot"
+           style="left:95px; top:784px; width:44px; height:46px;"
+           onclick="changeQty(1)">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showScreen(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById('screen-' + n);
+    if (target) {
+      target.classList.add('active');
+      target.scrollTop = 0;
+    }
+  }
+
+  function changeQty(delta) {
+    // Visual feedback only — images are static so we just show an alert for qty changes
+    if (delta < 0) {
+      alert('Quantity decreased');
+    } else {
+      alert('Quantity increased');
+    }
+  }
+</script>
+</body>
+</html>
